@@ -203,9 +203,9 @@
         </div>
     </main>
 
-    <!-- PAINEL FLUTUANTE GIGANTE DE DESCANSO (ALTA VISIBILIDADE) -->
-    <div id="floating-rest-timer" class="fixed bottom-0 inset-x-0 z-40 p-3 hidden pointer-events-none">
-        <div class="max-w-md mx-auto bg-slate-900/95 backdrop-blur-xl border-2 border-emerald-500/60 rounded-3xl p-4 shadow-[0_0_40px_rgba(16,185,129,0.25)] pointer-events-auto space-y-3">
+    <!-- PAINEL FLUTUANTE GIGANTE DE DESCANSO (ALTA VISIBILIDADE - CENTRALIZADO) -->
+    <div id="floating-rest-timer" class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="w-full max-w-md bg-slate-900/95 backdrop-blur-xl border-2 border-emerald-500/60 rounded-3xl p-5 shadow-[0_0_50px_rgba(16,185,129,0.3)] space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
@@ -217,20 +217,20 @@
             </div>
 
             <div class="flex items-center justify-between gap-3">
-                <button onclick="adjustRestTimer(-15)" class="py-3 px-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 font-extrabold text-xs active:scale-95 transition shrink-0">
+                <button onclick="adjustRestTimer(-15)" class="py-3.5 px-4 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 font-extrabold text-xs active:scale-95 transition shrink-0">
                     -15s
                 </button>
 
-                <div id="floating-timer-digits" class="text-5xl sm:text-6xl font-black tracking-tight text-emerald-400 tabular-nums text-center flex-1 leading-none py-1">
+                <div id="floating-timer-digits" class="text-6xl sm:text-7xl font-black tracking-tight text-emerald-400 tabular-nums text-center flex-1 leading-none py-2">
                     00:00
                 </div>
 
-                <button onclick="adjustRestTimer(15)" class="py-3 px-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 font-extrabold text-xs active:scale-95 transition shrink-0">
+                <button onclick="adjustRestTimer(15)" class="py-3.5 px-4 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 font-extrabold text-xs active:scale-95 transition shrink-0">
                     +15s
                 </button>
             </div>
 
-            <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden border border-slate-800">
+            <div class="w-full bg-slate-950 h-3.5 rounded-full overflow-hidden border border-slate-800">
                 <div id="floating-timer-bar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full transition-all duration-300" style="width: 100%"></div>
             </div>
         </div>
@@ -327,7 +327,7 @@
             <div>
                 <h3 class="text-base font-extrabold text-white mb-1">Parabéns!</h3>
                 <p id="modal-mesocycle-msg" class="text-xs text-slate-300 leading-relaxed">
-                    Você concluiu todos os treinos previstos para este ciclo. As últimas cargas utilizadas foram salvas como referência para o próximo ciclo!
+                    Você concluiu todos os treinos previstos para este ciclo. As últimas cargas e repetições utilizadas foram salvas como referência para o próximo ciclo!
                 </p>
             </div>
             <div class="flex gap-2 pt-2">
@@ -681,9 +681,9 @@
                             rirText: "RIR 1-2",
                             paletteIdx: 2,
                             days: [
-                                { id: "SEG", shortName: "Seg • Treino A", name: "Segunda: Treino A", cardios: [], exercises: [{ name: "Exercício 1", hidden: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "", videoUrl: "", previousLoads: [], logs: [] }] },
-                                { id: "QUA", shortName: "Qua • Treino B", name: "Quarta: Treino B", cardios: [], exercises: [{ name: "Exercício 1", hidden: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "", videoUrl: "", previousLoads: [], logs: [] }] },
-                                { id: "SEX", shortName: "Sex • Treino C", name: "Sexta: Treino C", cardios: [], exercises: [{ name: "Exercício 1", hidden: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "", videoUrl: "", previousLoads: [], logs: [] }] }
+                                { id: "SEG", shortName: "Seg • Treino A", name: "Segunda: Treino A", cardios: [], exercises: [{ name: "Exercício 1", hidden: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "", videoUrl: "", previousLoads: [], previousReps: [], logs: [] }] },
+                                { id: "QUA", shortName: "Qua • Treino B", name: "Quarta: Treino B", cardios: [], exercises: [{ name: "Exercício 1", hidden: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "", videoUrl: "", previousLoads: [], previousReps: [], logs: [] }] },
+                                { id: "SEX", shortName: "Sex • Treino C", name: "Sexta: Treino C", cardios: [], exercises: [{ name: "Exercício 1", hidden: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "", videoUrl: "", previousLoads: [], previousReps: [], logs: [] }] }
                             ]
                         }]
                     };
@@ -777,6 +777,7 @@
                                     if (!ex.unit) ex.unit = 'rep';
                                     if (ex.videoUrl === undefined) ex.videoUrl = '';
                                     if (!Array.isArray(ex.previousLoads)) ex.previousLoads = [];
+                                    if (!Array.isArray(ex.previousReps)) ex.previousReps = [];
                                 });
                             }
                         });
@@ -785,7 +786,7 @@
             }
         }
 
-        /* 1. FUNÇÃO DE BUSCA DA ÚLTIMA CARGA UTILIZADA PELO ALUNO */
+        /* 1A. FUNÇÃO DE BUSCA DA ÚLTIMA CARGA UTILIZADA PELO ALUNO */
         function getLastUsedLoad(ex, setIdx) {
             // 1º Prioridade: carga salva na virada do ciclo anterior (previousLoads)
             if (ex.previousLoads && ex.previousLoads[setIdx] !== undefined && ex.previousLoads[setIdx] !== '' && Number(ex.previousLoads[setIdx]) > 0) {
@@ -815,6 +816,34 @@
             }
 
             return 0;
+        }
+
+        /* 1B. FUNÇÃO DE BUSCA DAS ÚLTIMAS REPETIÇÕES EXECUTADAS PELO ALUNO */
+        function getLastUsedReps(ex, setIdx) {
+            // 1º Prioridade: repetições salvas na virada do ciclo anterior (previousReps)
+            if (ex.previousReps && ex.previousReps[setIdx] !== undefined && ex.previousReps[setIdx] !== '' && Number(ex.previousReps[setIdx]) > 0) {
+                return Number(ex.previousReps[setIdx]);
+            }
+
+            // 2º Prioridade: busca nos registros históricos sincronizados da planilha
+            const history = workoutData.history || {};
+            const dates = Object.keys(history).sort().reverse();
+            const targetName = String(ex.name || '').trim().toLowerCase();
+
+            for (let i = 0; i < dates.length; i++) {
+                const h = history[dates[i]];
+                if (!h || h.missed || !h.exercises) continue;
+                const matchedEx = h.exercises.find(e => String(e.name || '').trim().toLowerCase() === targetName);
+                if (matchedEx && matchedEx.logs && matchedEx.logs.length > 0) {
+                    const targetLog = matchedEx.logs[setIdx] || matchedEx.logs[matchedEx.logs.length - 1];
+                    if (targetLog && targetLog.reps !== '' && targetLog.reps !== undefined && Number(targetLog.reps) > 0) {
+                        return Number(targetLog.reps);
+                    }
+                }
+            }
+
+            // 3º Prioridade: meta de repetições prescrita no exercício
+            return getTargetRepsNum(ex.targetReps);
         }
 
         /* 4. MODAL DE VÍDEO / GIF DE EXECUÇÃO (GOOGLE DRIVE) */
@@ -1924,7 +1953,7 @@
                     missed: false,
                     cardios: [],
                     exercises: [
-                        { name: "Novo Exercício", hidden: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "Observação de execução...", videoUrl: "", previousLoads: [], logs: [] }
+                        { name: "Novo Exercício", hidden: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "Observação de execução...", videoUrl: "", previousLoads: [], previousReps: [], logs: [] }
                     ]
                 });
             });
@@ -2284,13 +2313,13 @@
 
                 const exUnit = ex.unit === 's' ? 's' : 'rep';
                 let setsRowsHtml = '';
-                let defaultRepsPlaceholder = getTargetRepsNum(ex.targetReps);
 
                 for (let s = 0; s < setsCount; s++) {
                     const log = ex.logs[s] || { load: '', reps: '', done: false };
                     const isDone = Boolean(log.done);
                     const lastLoadVal = getLastUsedLoad(ex, s);
                     const loadPlaceholder = lastLoadVal > 0 ? lastLoadVal : 0;
+                    const repsPlaceholder = getLastUsedReps(ex, s);
 
                     setsRowsHtml += `
                         <div class="flex items-center justify-between gap-1.5 p-1.5 rounded-xl transition ${isDone ? 'bg-emerald-950/25 border border-emerald-800/40' : 'bg-slate-950 border border-slate-800/80'}">
@@ -2313,7 +2342,7 @@
                             <div class="flex-1 min-w-0 flex items-center justify-between bg-slate-900/90 p-1 rounded-lg border border-slate-800/80">
                                 <button onclick="adjustSetVal(${exIdx}, ${s}, 'reps', -1)" class="w-7 h-7 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 rounded-md font-bold text-xs flex items-center justify-center shrink-0">-</button>
                                 <div class="flex items-center justify-center gap-0.5 min-w-0 px-0.5">
-                                    <input type="number" inputmode="numeric" placeholder="${defaultRepsPlaceholder}" value="${log.reps !== undefined ? log.reps : ''}" 
+                                    <input type="number" inputmode="numeric" placeholder="${repsPlaceholder}" value="${log.reps !== undefined ? log.reps : ''}" 
                                         oninput="updateSetLog(${exIdx}, ${s}, 'reps', this.value)"
                                         onchange="updateSetLog(${exIdx}, ${s}, 'reps', this.value)"
                                         class="w-7 sm:w-9 bg-transparent text-center font-extrabold text-xs text-white placeholder-slate-500 focus:outline-none p-0">
@@ -2511,7 +2540,7 @@
             const ex = workoutData.weeks[currentWeekIdx].days[currentDayIdx].exercises[exIdx];
             if (!ex.logs) ex.logs = [];
 
-            let defaultReps = getTargetRepsNum(ex.targetReps);
+            let defaultReps = getLastUsedReps(ex, setIdx);
             let defaultLoad = getLastUsedLoad(ex, setIdx);
 
             if (!ex.logs[setIdx]) ex.logs[setIdx] = { load: defaultLoad > 0 ? defaultLoad : '', reps: defaultReps, done: false };
@@ -2549,7 +2578,7 @@
             const ex = workoutData.weeks[currentWeekIdx].days[currentDayIdx].exercises[exIdx];
             if (!ex.logs) ex.logs = [];
 
-            let defaultReps = getTargetRepsNum(ex.targetReps);
+            let defaultReps = getLastUsedReps(ex, setIdx);
             let defaultLoad = getLastUsedLoad(ex, setIdx);
 
             if (!ex.logs[setIdx]) ex.logs[setIdx] = { load: '', reps: defaultReps, done: false };
@@ -2594,9 +2623,10 @@
                             d.cardios = [];
                             if (d.exercises) {
                                 d.exercises.forEach(ex => {
-                                    // Salva as últimas cargas executadas neste ciclo antes de zerar as séries
+                                    // Salva as últimas cargas e repetições executadas neste ciclo antes de zerar as séries
                                     const setsCount = ex.sets || 4;
                                     const savedLoads = [];
+                                    const savedReps = [];
                                     for (let s = 0; s < setsCount; s++) {
                                         const l = ex.logs && ex.logs[s] ? ex.logs[s] : null;
                                         if (l && l.load !== '' && l.load !== undefined && Number(l.load) > 0) {
@@ -2605,8 +2635,16 @@
                                             const prev = getLastUsedLoad(ex, s);
                                             savedLoads.push(prev > 0 ? prev : '');
                                         }
+
+                                        if (l && l.reps !== '' && l.reps !== undefined && Number(l.reps) > 0) {
+                                            savedReps.push(Number(l.reps));
+                                        } else {
+                                            const prevR = getLastUsedReps(ex, s);
+                                            savedReps.push(prevR > 0 ? prevR : '');
+                                        }
                                     }
                                     ex.previousLoads = savedLoads;
+                                    ex.previousReps = savedReps;
                                     ex.logs = [];
                                 });
                             }
@@ -2622,7 +2660,7 @@
             closeModal('modal-mesocycle');
             renderHeader();
             renderApp();
-            showToast(`Ciclo #${workoutData.cycleCount} iniciado com histórico de cargas!`, "fa-rotate-left", "text-emerald-400");
+            showToast(`Ciclo #${workoutData.cycleCount} iniciado com histórico de cargas e reps!`, "fa-rotate-left", "text-emerald-400");
         }
 
         function updateMetrics() {
@@ -2794,6 +2832,7 @@
                         notes: "Observação de execução...",
                         videoUrl: "",
                         previousLoads: [],
+                        previousReps: [],
                         logs: []
                     });
                 }
@@ -3164,6 +3203,7 @@
                                         d.exercises.forEach(ex => {
                                             ex.logs = [];
                                             ex.previousLoads = [];
+                                            ex.previousReps = [];
                                         });
                                     }
                                 });
