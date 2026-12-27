@@ -164,7 +164,7 @@
         <div class="flex flex-col gap-2 pt-1">
             <div id="day-title-container" class="w-full"></div>
             <div class="flex justify-end gap-2">
-                <button id="btn-add-cardio" onclick="openCardioModal()" class="hidden px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                <button id="btn-add-cardio" onclick="addNewCardio()" class="hidden px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-plus text-xs"></i> Cardio
                 </button>
                 <button id="btn-add-exercise" onclick="addNewExercise()" class="hidden px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
@@ -181,14 +181,6 @@
                     <i class="fa-solid fa-pen-to-square text-blue-400"></i> Anotações / Percepção de Esforço (PSE)
                 </label>
                 <textarea id="session-notes" oninput="saveSessionNotes()" placeholder="Sua percepção de fadiga, dores, pumps ou ajustes..." class="w-full h-20 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-blue-500 transition resize-none"></textarea>
-            </div>
-
-            <!-- Seção de Cardio -->
-            <div id="cardio-container" class="pt-2 border-t border-slate-800/80 space-y-2 hidden">
-                <div class="text-[10px] font-extrabold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <i class="fa-solid fa-person-running"></i> Cardio Prescrito
-                </div>
-                <div id="cardio-list" class="space-y-1.5"></div>
             </div>
 
             <div id="missed-workout-container" class="pt-2 border-t border-slate-800/80"></div>
@@ -262,60 +254,6 @@
                 <button onclick="closeVideoModal()" class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-extrabold active:scale-95 transition">
                     Fechar Visualização
                 </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Adicionar Cardio -->
-    <div id="modal-cardio" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-person-running text-emerald-400"></i> Registrar Cardio
-                </h3>
-                <button onclick="closeModal('modal-cardio')" class="text-slate-400 hover:text-white p-1">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <div class="space-y-3">
-                <div>
-                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Tipo de Cardio:</label>
-                    <div class="grid grid-cols-3 gap-1.5 mb-2">
-                        <button type="button" onclick="selectCardioPreset('Corrida')" class="py-1.5 px-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1">
-                            <i class="fa-solid fa-person-running text-emerald-400 text-[10px]"></i> Corrida
-                        </button>
-                        <button type="button" onclick="selectCardioPreset('Bicicleta')" class="py-1.5 px-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1">
-                            <i class="fa-solid fa-bicycle text-blue-400 text-[10px]"></i> Bicicleta
-                        </button>
-                        <button type="button" onclick="selectCardioPreset('Escada')" class="py-1.5 px-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1">
-                            <i class="fa-solid fa-stairs text-amber-400 text-[10px]"></i> Escada
-                        </button>
-                    </div>
-                    <input type="text" id="input-cardio-name" placeholder="Ou digite outro (ex: Caminhada Inclinada)..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition">
-                </div>
-
-                <div>
-                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Intensidade:</label>
-                    <div class="grid grid-cols-3 gap-1.5" id="cardio-intensity-container">
-                        <button type="button" onclick="setCardioIntensity('Leve')" id="btn-intensity-leve" class="py-2 rounded-xl text-xs font-extrabold border border-slate-800 bg-slate-950 text-slate-400 transition">Leve</button>
-                        <button type="button" onclick="setCardioIntensity('Moderado')" id="btn-intensity-moderado" class="py-2 rounded-xl text-xs font-extrabold border border-amber-500/40 bg-amber-500/20 text-amber-300 transition">Moderado</button>
-                        <button type="button" onclick="setCardioIntensity('Vigoroso')" id="btn-intensity-vigoroso" class="py-2 rounded-xl text-xs font-extrabold border border-slate-800 bg-slate-950 text-slate-400 transition">Vigoroso</button>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Duração (Minutos):</label>
-                    <div class="flex items-center gap-2">
-                        <input type="number" id="input-cardio-duration" inputmode="numeric" min="1" max="300" value="30" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm font-extrabold text-white text-center focus:outline-none focus:border-emerald-500 transition">
-                        <span class="text-xs font-bold text-slate-400">minutos</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex gap-2 pt-2 border-t border-slate-800/80">
-                <button type="button" onclick="closeModal('modal-cardio')" class="flex-1 py-2.5 bg-slate-800 text-slate-300 rounded-xl text-xs font-bold active:scale-95 transition">Cancelar</button>
-                <button type="button" onclick="saveCardioEntry()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-extrabold active:scale-95 transition">Salvar Cardio</button>
             </div>
         </div>
     </div>
@@ -541,7 +479,6 @@
         let isAdminMode = sessionStorage.getItem('hunter_admin_mode') === 'true';
         let saveTimeout = null;
 
-        let selectedIntensity = "Moderado";
         let restTimer = { intervalId: null, exIdx: null, exName: "", endTime: null, total: 0, notified: false };
         let screenWakeLock = null;
 
@@ -683,9 +620,9 @@
                             rirText: "RIR 1-2",
                             paletteIdx: 2,
                             days: [
-                                { id: "SEG", shortName: "Seg • Treino A", name: "Segunda: Treino A", cardios: [], exercises: [{ name: "Exercício 1", hidden: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "", videoUrl: "", previousLoads: [], previousReps: [], logs: [] }] },
-                                { id: "QUA", shortName: "Qua • Treino B", name: "Quarta: Treino B", cardios: [], exercises: [{ name: "Exercício 1", hidden: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "", videoUrl: "", previousLoads: [], previousReps: [], logs: [] }] },
-                                { id: "SEX", shortName: "Sex • Treino C", name: "Sexta: Treino C", cardios: [], exercises: [{ name: "Exercício 1", hidden: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "", videoUrl: "", previousLoads: [], previousReps: [], logs: [] }] }
+                                { id: "SEG", shortName: "Seg • Treino A", name: "Segunda: Treino A", cardios: [], exercises: [{ name: "Exercício 1", hidden: false, isCardio: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "", videoUrl: "", previousLoads: [], previousReps: [], logs: [] }] },
+                                { id: "QUA", shortName: "Qua • Treino B", name: "Quarta: Treino B", cardios: [], exercises: [{ name: "Exercício 1", hidden: false, isCardio: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "", videoUrl: "", previousLoads: [], previousReps: [], logs: [] }] },
+                                { id: "SEX", shortName: "Sex • Treino C", name: "Sexta: Treino C", cardios: [], exercises: [{ name: "Exercício 1", hidden: false, isCardio: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "", videoUrl: "", previousLoads: [], previousReps: [], logs: [] }] }
                             ]
                         }]
                     };
@@ -701,6 +638,10 @@
                 showUnauthorizedScreen("Erro ao conectar com a planilha: " + e.message);
                 setSyncStatus("error", "Offline");
             }
+        }
+
+        function isCardioEx(ex) {
+            return Boolean(ex && (ex.isCardio || ex.unit === 'min'));
         }
 
         function isDayResolved(weekIdx, dayIdx) {
@@ -776,7 +717,9 @@
                             if (d.exercises) {
                                 d.exercises.forEach(ex => {
                                     if (ex.hidden === undefined) ex.hidden = false;
-                                    if (!ex.unit) ex.unit = 'rep';
+                                    if (!ex.unit) ex.unit = ex.isCardio ? 'min' : 'rep';
+                                    if (ex.isCardio === undefined) ex.isCardio = (ex.unit === 'min');
+                                    if (ex.isCardio && ex.intensity === undefined) ex.intensity = 'Zona 2';
                                     if (ex.videoUrl === undefined) ex.videoUrl = '';
                                     if (!Array.isArray(ex.previousLoads)) ex.previousLoads = [];
                                     if (!Array.isArray(ex.previousReps)) ex.previousReps = [];
@@ -790,6 +733,8 @@
 
         /* 1A. FUNÇÃO DE BUSCA DA ÚLTIMA CARGA UTILIZADA PELO ALUNO */
         function getLastUsedLoad(ex, setIdx) {
+            if (isCardioEx(ex)) return 0;
+
             if (ex.previousLoads && ex.previousLoads[setIdx] !== undefined && ex.previousLoads[setIdx] !== '' && Number(ex.previousLoads[setIdx]) > 0) {
                 return Number(ex.previousLoads[setIdx]);
             }
@@ -817,7 +762,7 @@
             return 0;
         }
 
-        /* 1B. FUNÇÃO DE BUSCA DAS ÚLTIMAS REPETIÇÕES EXECUTADAS PELO ALUNO */
+        /* 1B. FUNÇÃO DE BUSCA DAS ÚLTIMAS REPETIÇÕES / MINUTOS EXECUTADOS PELO ALUNO */
         function getLastUsedReps(ex, setIdx) {
             if (ex.previousReps && ex.previousReps[setIdx] !== undefined && ex.previousReps[setIdx] !== '' && Number(ex.previousReps[setIdx]) > 0) {
                 return Number(ex.previousReps[setIdx]);
@@ -950,9 +895,9 @@
                             <table class="print-table">
                                 <thead>
                                     <tr>
-                                        <th style="width: 34%;">Exercício</th>
+                                        <th style="width: 34%;">Exercício / Cardio</th>
                                         <th style="width: 14%;">Séries × Alvo</th>
-                                        <th style="width: 10%;">Descanso</th>
+                                        <th style="width: 10%;">Descanso / Zona</th>
                                         <th style="width: 16%;">Carga Base / Anotar</th>
                                         <th style="width: 26%;">Orientações Técnicas</th>
                                     </tr>
@@ -961,20 +906,35 @@
                     `;
 
                     activeExercises.forEach(ex => {
-                        const setsCount = ex.sets || 4;
-                        const unitLabel = ex.unit === 's' ? 's' : ' reps';
-                        const lastLoad = getLastUsedLoad(ex, 0);
-                        const loadDisplay = lastLoad > 0 ? `${lastLoad} kg ( últ. )` : `____ kg`;
+                        if (isCardioEx(ex)) {
+                            const mins = ex.targetReps || '30';
+                            const setsCount = ex.sets || 1;
+                            const prescText = setsCount > 1 ? `${setsCount} × ${mins} min` : `${mins} min`;
+                            html += `
+                                <tr>
+                                    <td style="font-weight: 700;">[CARDIO] ${escapeHtml(ex.name)}</td>
+                                    <td style="font-weight: 700;">${prescText}</td>
+                                    <td>${escapeHtml(ex.intensity || 'Zona 2')}</td>
+                                    <td style="font-weight: 600;">____ min</td>
+                                    <td style="color: #334155; font-size: 9.5px;">${escapeHtml(ex.notes || '-')}</td>
+                                </tr>
+                            `;
+                        } else {
+                            const setsCount = ex.sets || 4;
+                            const unitLabel = ex.unit === 's' ? 's' : ' reps';
+                            const lastLoad = getLastUsedLoad(ex, 0);
+                            const loadDisplay = lastLoad > 0 ? `${lastLoad} kg ( últ. )` : `____ kg`;
 
-                        html += `
-                            <tr>
-                                <td style="font-weight: 700;">${escapeHtml(ex.name)}</td>
-                                <td style="font-weight: 700;">${setsCount} × ${escapeHtml(ex.targetReps || '8-12')}${unitLabel}</td>
-                                <td>${escapeHtml(ex.rest || '60s')}</td>
-                                <td style="font-weight: 600;">${loadDisplay}</td>
-                                <td style="color: #334155; font-size: 9.5px;">${escapeHtml(ex.notes || '-')}</td>
-                            </tr>
-                        `;
+                            html += `
+                                <tr>
+                                    <td style="font-weight: 700;">${escapeHtml(ex.name)}</td>
+                                    <td style="font-weight: 700;">${setsCount} × ${escapeHtml(ex.targetReps || '8-12')}${unitLabel}</td>
+                                    <td>${escapeHtml(ex.rest || '60s')}</td>
+                                    <td style="font-weight: 600;">${loadDisplay}</td>
+                                    <td style="color: #334155; font-size: 9.5px;">${escapeHtml(ex.notes || '-')}</td>
+                                </tr>
+                            `;
+                        }
                     });
 
                     html += `
@@ -991,127 +951,6 @@
             setTimeout(() => {
                 window.print();
             }, 150);
-        }
-
-        /* CARDIO FUNCTIONS */
-        function openCardioModal() {
-            document.getElementById('input-cardio-name').value = '';
-            document.getElementById('input-cardio-duration').value = 30;
-            setCardioIntensity('Moderado');
-            openModal('modal-cardio');
-        }
-
-        function selectCardioPreset(presetName) {
-            document.getElementById('input-cardio-name').value = presetName;
-        }
-
-        function setCardioIntensity(intensity) {
-            selectedIntensity = intensity;
-            const btnLeve = document.getElementById('btn-intensity-leve');
-            const btnMod = document.getElementById('btn-intensity-moderado');
-            const btnVig = document.getElementById('btn-intensity-vigoroso');
-
-            btnLeve.className = "py-2 rounded-xl text-xs font-extrabold border border-slate-800 bg-slate-950 text-slate-400 transition";
-            btnMod.className = "py-2 rounded-xl text-xs font-extrabold border border-slate-800 bg-slate-950 text-slate-400 transition";
-            btnVig.className = "py-2 rounded-xl text-xs font-extrabold border border-slate-800 bg-slate-950 text-slate-400 transition";
-
-            if (intensity === 'Leve') {
-                btnLeve.className = "py-2 rounded-xl text-xs font-extrabold border border-emerald-500/40 bg-emerald-500/20 text-emerald-300 transition";
-            } else if (intensity === 'Moderado') {
-                btnMod.className = "py-2 rounded-xl text-xs font-extrabold border border-amber-500/40 bg-amber-500/20 text-amber-300 transition";
-            } else if (intensity === 'Vigoroso') {
-                btnVig.className = "py-2 rounded-xl text-xs font-extrabold border border-red-500/40 bg-red-500/20 text-red-300 transition";
-            }
-        }
-
-        function saveCardioEntry() {
-            const currentWeek = workoutData.weeks[currentWeekIdx];
-            if (!currentWeek || !currentWeek.days || !currentWeek.days[currentDayIdx]) return;
-            const currentDay = currentWeek.days[currentDayIdx];
-
-            let name = document.getElementById('input-cardio-name').value.trim();
-            if (!name) name = "Cardio";
-
-            const duration = parseInt(document.getElementById('input-cardio-duration').value, 10) || 30;
-
-            if (!currentDay.cardios) currentDay.cardios = [];
-
-            currentDay.cardios.push({
-                id: `C_${Date.now()}`,
-                name: name,
-                intensity: selectedIntensity,
-                duration: duration
-            });
-
-            saveWorkoutData();
-            closeModal('modal-cardio');
-            renderCardios();
-            renderMissedButton(currentDay);
-            renderCompleteCycleButton();
-            showToast("Sessão de cardio adicionada!", "fa-person-running", "text-emerald-400");
-        }
-
-        function deleteCardio(cIdx) {
-            const currentWeek = workoutData.weeks[currentWeekIdx];
-            if (!currentWeek || !currentWeek.days || !currentWeek.days[currentDayIdx]) return;
-            const currentDay = currentWeek.days[currentDayIdx];
-
-            if (currentDay.cardios && currentDay.cardios[cIdx]) {
-                currentDay.cardios.splice(cIdx, 1);
-                saveWorkoutData();
-                renderCardios();
-                renderMissedButton(currentDay);
-                renderCompleteCycleButton();
-                showToast("Cardio removido!", "fa-trash-can", "text-amber-400");
-            }
-        }
-
-        function renderCardios() {
-            const wrapper = document.getElementById('cardio-container');
-            const container = document.getElementById('cardio-list');
-            if (!container) return;
-            container.innerHTML = '';
-
-            const currentWeek = workoutData.weeks[currentWeekIdx];
-            if (!currentWeek || !currentWeek.days || !currentWeek.days[currentDayIdx]) return;
-            const currentDay = currentWeek.days[currentDayIdx];
-
-            const cardios = currentDay.cardios || [];
-            if (cardios.length === 0) {
-                if (wrapper) wrapper.classList.add('hidden');
-                return;
-            }
-
-            if (wrapper) wrapper.classList.remove('hidden');
-
-            cardios.forEach((c, cIdx) => {
-                let badgeClass = "bg-amber-500/15 text-amber-300 border-amber-500/30";
-                if (c.intensity === 'Leve') badgeClass = "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
-                if (c.intensity === 'Vigoroso') badgeClass = "bg-red-500/15 text-red-300 border-red-500/30";
-
-                const card = document.createElement('div');
-                card.className = "flex items-center justify-between bg-slate-950/80 border border-slate-800/90 px-3 py-2 rounded-xl";
-                card.innerHTML = `
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm">
-                            <i class="fa-solid fa-person-running"></i>
-                        </div>
-                        <div>
-                            <div class="text-xs font-extrabold text-white flex items-center gap-1.5">
-                                <span>${escapeHtml(c.name)}</span>
-                                <span class="text-[9px] px-1.5 py-0.2 rounded-md font-bold border ${badgeClass}">${c.intensity}</span>
-                            </div>
-                            <div class="text-[10px] text-slate-400 font-semibold">${c.duration} minutos de duração</div>
-                        </div>
-                    </div>
-                    ${isAdminMode ? `
-                        <button type="button" onclick="deleteCardio(${cIdx})" title="Excluir este cardio" class="w-7 h-7 flex items-center justify-center text-slate-500 hover:text-red-400 hover:bg-slate-900 rounded-lg transition active:scale-95">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
-                    ` : ''}
-                `;
-                container.appendChild(card);
-            });
         }
 
         /* 2. CRONÔMETRO GIGANTE DE ALTA VISIBILIDADE */
@@ -1183,7 +1022,7 @@
             const currentWeek = workoutData.weeks[currentWeekIdx];
             if (!currentWeek || !currentWeek.days || !currentWeek.days[currentDayIdx]) return;
             const ex = currentWeek.days[currentDayIdx].exercises[exIdx];
-            if (!ex) return;
+            if (!ex || isCardioEx(ex)) return;
 
             const seconds = parseRestTimeSeconds(ex.rest || "60s");
 
@@ -1311,6 +1150,7 @@
             if (day && day.exercises) {
                 day.exercises.forEach(ex => {
                     if (!isAdminMode && ex.hidden) return;
+                    if (isCardioEx(ex)) return;
                     const sets = Number(ex.sets) || 0;
                     const reps = getTargetRepsNum(ex.targetReps);
                     totalSets += sets;
@@ -1709,7 +1549,7 @@
             ex.hidden = !ex.hidden;
             saveWorkoutData();
             renderApp();
-            showToast(ex.hidden ? "Exercício ocultado nesta semana!" : "Exercício visível nesta semana!", ex.hidden ? "fa-eye-slash" : "fa-eye", ex.hidden ? "text-amber-400" : "text-emerald-400");
+            showToast(ex.hidden ? "Item ocultado nesta semana!" : "Item visível nesta semana!", ex.hidden ? "fa-eye-slash" : "fa-eye", ex.hidden ? "text-amber-400" : "text-emerald-400");
         }
 
         function renderWeekTabs() {
@@ -1782,6 +1622,7 @@
                 week.days.forEach(day => {
                     if (day.exercises) {
                         day.exercises.forEach(ex => {
+                            if (isCardioEx(ex)) return;
                             ex.rest = preset.defaultRest;
                             ex.targetReps = preset.exerciseReps;
                             if (preset.defaultSets !== undefined) {
@@ -1960,7 +1801,7 @@
                     missed: false,
                     cardios: [],
                     exercises: [
-                        { name: "Novo Exercício", hidden: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "Observação de execução...", videoUrl: "", previousLoads: [], previousReps: [], logs: [] }
+                        { name: "Novo Exercício", hidden: false, isCardio: false, sets: 4, targetReps: "8-12", rest: "60s", unit: "rep", notes: "Observação de execução...", videoUrl: "", previousLoads: [], previousReps: [], logs: [] }
                     ]
                 });
             });
@@ -2022,7 +1863,7 @@
             const currentWeek = workoutData.weeks[currentWeekIdx];
             if (!currentWeek || !currentWeek.days || !currentWeek.days[currentDayIdx]) return;
             const ex = currentWeek.days[currentDayIdx].exercises[exIdx];
-            if (!ex) return;
+            if (!ex || isCardioEx(ex)) return;
 
             const newUnit = (ex.unit === 's') ? 'rep' : 's';
 
@@ -2257,7 +2098,6 @@
             notesInput.value = dayInfo.notes || "";
 
             renderMissedButton(dayInfo);
-            renderCardios();
             renderExercises();
             updateMetrics();
             renderCompleteCycleButton();
@@ -2309,9 +2149,158 @@
             exercises.forEach((ex, exIdx) => {
                 if (!isAdminMode && ex.hidden) return;
 
+                const isCardio = isCardioEx(ex);
                 const exCard = document.createElement('div');
                 const isExHidden = Boolean(ex.hidden);
 
+                if (isCardio) {
+                    exCard.className = `bg-slate-900 border ${isExHidden ? 'border-dashed border-amber-600/50 opacity-60' : 'border-emerald-500/40'} rounded-2xl p-3.5 shadow-sm space-y-3 relative`;
+                    const setsCount = ex.sets || 1;
+                    if (!ex.logs) ex.logs = [];
+
+                    let setsRowsHtml = '';
+                    for (let s = 0; s < setsCount; s++) {
+                        const log = ex.logs[s] || { load: '', reps: '', done: false };
+                        const isDone = Boolean(log.done);
+                        const minsPlaceholder = getLastUsedReps(ex, s);
+
+                        setsRowsHtml += `
+                            <div class="flex items-center justify-between gap-2 p-2 rounded-xl transition ${isDone ? 'bg-emerald-950/35 border border-emerald-700/50' : 'bg-slate-950 border border-slate-800/80'}">
+                                <div class="text-xs font-extrabold ${isDone ? 'text-emerald-400' : 'text-slate-400'} flex items-center gap-1.5 pl-1">
+                                    <i class="fa-solid fa-clock text-[10px]"></i>
+                                    <span>${setsCount > 1 ? `Bloco #${s + 1}` : 'Duração'}</span>
+                                </div>
+
+                                <div class="flex items-center gap-2 bg-slate-900/90 px-2 py-1 rounded-lg border border-slate-800/80">
+                                    <button onclick="adjustSetVal(${exIdx}, ${s}, 'reps', -1)" class="w-8 h-8 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 rounded-md font-bold text-sm flex items-center justify-center shrink-0">-</button>
+                                    <div class="flex items-center justify-center gap-1 min-w-[54px]">
+                                        <input type="number" inputmode="numeric" placeholder="${minsPlaceholder}" value="${log.reps !== undefined && log.reps !== '' ? log.reps : ''}" 
+                                            oninput="updateSetLog(${exIdx}, ${s}, 'reps', this.value)"
+                                            onchange="updateSetLog(${exIdx}, ${s}, 'reps', this.value)"
+                                            class="w-10 bg-transparent text-center font-extrabold text-sm text-white placeholder-slate-500 focus:outline-none p-0">
+                                        <span class="text-[10px] text-emerald-400 font-bold shrink-0">min</span>
+                                    </div>
+                                    <button onclick="adjustSetVal(${exIdx}, ${s}, 'reps', 1)" class="w-8 h-8 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 rounded-md font-bold text-sm flex items-center justify-center shrink-0">+</button>
+                                </div>
+
+                                <button onclick="toggleSetDone(${exIdx}, ${s})" class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center transition ${isDone ? 'bg-emerald-500 text-slate-950 font-black shadow-md' : 'bg-slate-800 border border-slate-700/80 text-slate-500 active:scale-95'}">
+                                    <i class="fa-solid ${isDone ? 'fa-check text-sm' : 'fa-check text-xs opacity-40'}"></i>
+                                </button>
+                            </div>
+                        `;
+                    }
+
+                    const titleHtml = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex-1 min-w-0">
+                                ${isAdminMode ? `
+                                    <div class="flex items-center gap-2 mb-1.5">
+                                        <div class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-xs shrink-0">
+                                            <i class="fa-solid fa-person-running"></i>
+                                        </div>
+                                        <input type="text" value="${escapeHtml(ex.name)}" placeholder="Nome do cardio (ex: Esteira Inclinada)"
+                                            onchange="updateExerciseProp(${exIdx}, 'name', this.value)"
+                                            class="w-full bg-slate-950 text-sm font-extrabold text-white border border-emerald-500/40 rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-400">
+                                        ${isExHidden ? `
+                                            <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] font-extrabold whitespace-nowrap flex items-center gap-1">
+                                                <i class="fa-solid fa-eye-slash"></i> Oculto
+                                            </span>
+                                        ` : ''}
+                                    </div>
+                                    
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <div class="flex items-center gap-1 bg-slate-950 border border-emerald-500/40 rounded-md px-2 py-0.5">
+                                            <i class="fa-solid fa-heart-pulse text-[10px] text-emerald-400"></i>
+                                            <span class="text-[10px] font-bold text-slate-400">Zona/Intensidade:</span>
+                                            <input type="text" value="${escapeHtml(ex.intensity || '')}" placeholder="Ex: Zona 2"
+                                                onchange="updateExerciseProp(${exIdx}, 'intensity', this.value)"
+                                                class="w-20 bg-transparent text-[10px] font-extrabold text-emerald-400 focus:outline-none">
+                                        </div>
+
+                                        <div class="flex items-center gap-1 bg-slate-950 border border-slate-700 rounded-md px-2 py-0.5">
+                                            <i class="fa-solid fa-clock text-[10px] text-blue-400"></i>
+                                            <span class="text-[10px] font-bold text-slate-400">Minutos:</span>
+                                            <input type="number" inputmode="numeric" min="1" value="${escapeHtml(ex.targetReps || '30')}" 
+                                                onchange="updateExerciseProp(${exIdx}, 'targetReps', this.value)"
+                                                class="w-12 bg-transparent text-[10px] font-extrabold text-blue-400 focus:outline-none">
+                                        </div>
+                                    </div>
+                                ` : `
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-sm shrink-0">
+                                            <i class="fa-solid fa-person-running"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <h3 class="text-sm font-extrabold text-white leading-snug">${escapeHtml(ex.name)}</h3>
+                                            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                                    <i class="fa-solid fa-heart-pulse text-[9px] mr-1"></i>${escapeHtml(ex.intensity || 'Zona 2')}
+                                                </span>
+                                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                                                    Meta: ${escapeHtml(ex.targetReps || '30')} min
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `}
+                            </div>
+
+                            ${isAdminMode ? `
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button onclick="toggleExerciseVisibility(${exIdx})" title="${isExHidden ? 'Exibir nesta semana' : 'Ocultar nesta semana'}" class="w-7 h-7 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 rounded-lg text-xs font-bold ${isExHidden ? 'text-amber-400 border-amber-500/50' : 'text-slate-400 hover:text-white'} flex items-center justify-center">
+                                        <i class="fa-solid ${isExHidden ? 'fa-eye-slash' : 'fa-eye'} text-[10px]"></i>
+                                    </button>
+                                    <button onclick="moveExercise(${exIdx}, -1)" ${exIdx === 0 ? 'disabled class="w-7 h-7 bg-slate-900 border border-slate-800 rounded-lg text-xs font-bold text-slate-600 cursor-not-allowed flex items-center justify-center"' : 'class="w-7 h-7 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 rounded-lg text-xs font-bold text-blue-400 flex items-center justify-center"'} title="Mover para Cima">
+                                        <i class="fa-solid fa-arrow-up text-[10px]"></i>
+                                    </button>
+                                    <button onclick="moveExercise(${exIdx}, 1)" ${exIdx === exercises.length - 1 ? 'disabled class="w-7 h-7 bg-slate-900 border border-slate-800 rounded-lg text-xs font-bold text-slate-600 cursor-not-allowed flex items-center justify-center"' : 'class="w-7 h-7 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 rounded-lg text-xs font-bold text-blue-400 flex items-center justify-center"'} title="Mover para Baixo">
+                                        <i class="fa-solid fa-arrow-down text-[10px]"></i>
+                                    </button>
+                                    <button onclick="changeSetsCount(${exIdx}, 1)" title="Adicionar Bloco" class="w-7 h-7 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-bold text-emerald-400 flex items-center justify-center">
+                                        +
+                                    </button>
+                                    <button onclick="changeSetsCount(${exIdx}, -1)" title="Remover Bloco" class="w-7 h-7 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-bold text-amber-400 flex items-center justify-center">
+                                        -
+                                    </button>
+                                    <button onclick="deleteExercise(${exIdx})" title="Excluir Cardio" class="w-7 h-7 bg-red-950/60 hover:bg-red-900/60 border border-red-800/60 rounded-lg text-xs text-red-400 flex items-center justify-center">
+                                        <i class="fa-solid fa-trash-can text-[10px]"></i>
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+
+                    let notesHtml = '';
+                    if (ex.notes || isAdminMode) {
+                        notesHtml = `
+                            <div>
+                                ${isAdminMode ? `
+                                    <input type="text" value="${escapeHtml(ex.notes || '')}" placeholder="Dica de execução (ex: inclinação 6%, velocidade 5.5 km/h)..." 
+                                        onchange="updateExerciseProp(${exIdx}, 'notes', this.value)"
+                                        class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-[11px] text-slate-300 focus:outline-none">
+                                ` : `
+                                    <p class="text-[11px] text-slate-400 bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5 flex items-start gap-2">
+                                        <i class="fa-solid fa-circle-info text-emerald-400 text-xs mt-0.5"></i>
+                                        <span>${escapeHtml(ex.notes)}</span>
+                                    </p>
+                                `}
+                            </div>
+                        `;
+                    }
+
+                    exCard.innerHTML = `
+                        ${titleHtml}
+                        ${notesHtml}
+                        <div class="space-y-1.5 pt-1">
+                            ${setsRowsHtml}
+                        </div>
+                    `;
+
+                    listEl.appendChild(exCard);
+                    return;
+                }
+
+                // EXERCÍCIO DE MUSCULAÇÃO NORMAL
                 exCard.className = `bg-slate-900 border ${isExHidden ? 'border-dashed border-amber-600/50 opacity-60' : 'border-slate-800/90'} rounded-2xl p-3.5 shadow-sm space-y-3 relative`;
 
                 const setsCount = ex.sets || 4;
@@ -2518,7 +2507,7 @@
             const currentWeek = workoutData.weeks[currentWeekIdx];
             if (currentWeek && currentWeek.days && currentWeek.days[currentDayIdx]) {
                 const ex = currentWeek.days[currentDayIdx].exercises[exIdx];
-                if (ex) {
+                if (ex && !isCardioEx(ex)) {
                     const parsedVal = parseNum(val);
                     ex.recommendedLoad = parsedVal;
 
@@ -2593,7 +2582,7 @@
                 if (ex.logs[setIdx].reps === '' || ex.logs[setIdx].reps === undefined) {
                     ex.logs[setIdx].reps = defaultReps;
                 }
-                if ((ex.logs[setIdx].load === '' || ex.logs[setIdx].load === undefined) && defaultLoad > 0) {
+                if (!isCardioEx(ex) && (ex.logs[setIdx].load === '' || ex.logs[setIdx].load === undefined) && defaultLoad > 0) {
                     ex.logs[setIdx].load = defaultLoad;
                 }
             }
@@ -2605,7 +2594,7 @@
                 navigator.vibrate(40);
             }
 
-            if (!wasDone) {
+            if (!wasDone && !isCardioEx(ex)) {
                 startRestTimer(exIdx);
             }
 
@@ -2629,16 +2618,18 @@
                             d.cardios = [];
                             if (d.exercises) {
                                 d.exercises.forEach(ex => {
-                                    const setsCount = ex.sets || 4;
+                                    const setsCount = ex.sets || (isCardioEx(ex) ? 1 : 4);
                                     const savedLoads = [];
                                     const savedReps = [];
                                     for (let s = 0; s < setsCount; s++) {
                                         const l = ex.logs && ex.logs[s] ? ex.logs[s] : null;
-                                        if (l && l.load !== '' && l.load !== undefined && Number(l.load) > 0) {
-                                            savedLoads.push(Number(l.load));
-                                        } else {
-                                            const prev = getLastUsedLoad(ex, s);
-                                            savedLoads.push(prev > 0 ? prev : '');
+                                        if (!isCardioEx(ex)) {
+                                            if (l && l.load !== '' && l.load !== undefined && Number(l.load) > 0) {
+                                                savedLoads.push(Number(l.load));
+                                            } else {
+                                                const prev = getLastUsedLoad(ex, s);
+                                                savedLoads.push(prev > 0 ? prev : '');
+                                            }
                                         }
 
                                         if (l && l.reps !== '' && l.reps !== undefined && Number(l.reps) > 0) {
@@ -2648,7 +2639,7 @@
                                             savedReps.push(prevR > 0 ? prevR : '');
                                         }
                                     }
-                                    ex.previousLoads = savedLoads;
+                                    ex.previousLoads = isCardioEx(ex) ? [] : savedLoads;
                                     ex.previousReps = savedReps;
                                     ex.logs = [];
                                 });
@@ -2685,7 +2676,8 @@
                 exercises.forEach(ex => {
                     if (!isAdminMode && ex.hidden) return;
 
-                    const count = ex.sets || 4;
+                    const isCardio = isCardioEx(ex);
+                    const count = ex.sets || (isCardio ? 1 : 4);
                     totalSets += count;
 
                     let defaultReps = getTargetRepsNum(ex.targetReps);
@@ -2698,14 +2690,16 @@
                                     completedSets++;
                                 }
 
-                                const loadNum = parseNum(log.load);
-                                const repsNum = parseNum(log.reps);
+                                if (!isCardio) {
+                                    const loadNum = parseNum(log.load);
+                                    const repsNum = parseNum(log.reps);
 
-                                const load = typeof loadNum === 'number' ? loadNum : 0;
-                                const reps = typeof repsNum === 'number' && repsNum > 0 ? repsNum : defaultReps;
+                                    const load = typeof loadNum === 'number' ? loadNum : 0;
+                                    const reps = typeof repsNum === 'number' && repsNum > 0 ? repsNum : defaultReps;
 
-                                if (log.done && load > 0) {
-                                    totalTonnage += (load * reps);
+                                    if (log.done && load > 0) {
+                                        totalTonnage += (load * reps);
+                                    }
                                 }
                             }
                         }
@@ -2713,7 +2707,7 @@
                 });
             }
 
-            if (totalSets === 0 && dayInfo.missed) totalSets = exercises.filter(ex => isAdminMode || !ex.hidden).reduce((acc, ex) => acc + (ex.sets || 4), 0);
+            if (totalSets === 0 && dayInfo.missed) totalSets = exercises.filter(ex => isAdminMode || !ex.hidden).reduce((acc, ex) => acc + (ex.sets || (isCardioEx(ex) ? 1 : 4)), 0);
             const pct = totalSets > 0 ? Math.round((completedSets / totalSets) * 100) : 0;
 
             const elPercent = document.getElementById('metric-progress-percent');
@@ -2738,7 +2732,7 @@
             const currentEx = currentDay.exercises[exIdx];
             if (!currentEx) return;
 
-            if (prop === 'rest' || prop === 'targetReps' || prop === 'notes') {
+            if (prop === 'rest' || prop === 'targetReps' || prop === 'notes' || prop === 'intensity') {
                 currentEx[prop] = value;
             } else if (prop === 'videoUrl') {
                 const safeUrl = String(value || '').trim();
@@ -2760,18 +2754,19 @@
             } else if (prop === 'name') {
                 const safeVal = String(value || '').trim();
                 const oldName = String(currentEx.name || '').trim();
-                const isFirstNaming = (oldName.toLowerCase() === 'novo exercício' || oldName.toLowerCase() === 'novo exercicio' || oldName === '');
+                const oldLower = oldName.toLowerCase();
+                const isFirstNaming = (oldLower === 'novo exercício' || oldLower === 'novo exercicio' || oldLower === 'novo cardio' || oldLower === '');
 
                 if (isFirstNaming) {
                     workoutData.weeks.forEach(week => {
                         if (week.days && week.days[currentDayIdx] && week.days[currentDayIdx].exercises) {
                             const targetEx = week.days[currentDayIdx].exercises[exIdx];
-                            if (targetEx && (targetEx.name === 'Novo Exercício' || targetEx.name === '')) {
+                            if (targetEx && (targetEx.name === 'Novo Exercício' || targetEx.name === 'Novo Cardio' || targetEx.name === '')) {
                                 targetEx.name = safeVal;
                             }
                         }
                     });
-                    showToast("Exercício nomeado em todas as semanas!", "fa-circle-check", "text-emerald-400");
+                    showToast(isCardioEx(currentEx) ? "Cardio nomeado em todas as semanas!" : "Exercício nomeado em todas as semanas!", "fa-circle-check", "text-emerald-400");
                 } else {
                     currentEx.name = safeVal;
 
@@ -2805,7 +2800,7 @@
             const currentWeek = workoutData.weeks[currentWeekIdx];
             if (currentWeek && currentWeek.days && currentWeek.days[currentDayIdx] && currentWeek.days[currentDayIdx].exercises[exIdx]) {
                 const ex = currentWeek.days[currentDayIdx].exercises[exIdx];
-                ex.sets = Math.max(1, (ex.sets || 4) + delta);
+                ex.sets = Math.max(1, (ex.sets || (isCardioEx(ex) ? 1 : 4)) + delta);
             }
             saveWorkoutData();
             renderApp();
@@ -2826,6 +2821,7 @@
                     week.days[currentDayIdx].exercises.push({
                         name: "Novo Exercício",
                         hidden: false,
+                        isCardio: false,
                         sets: 4,
                         targetReps: "8-12",
                         rest: defaultRestTime,
@@ -2843,6 +2839,31 @@
             showToast("Exercício adicionado em todas as semanas!", "fa-circle-plus", "text-emerald-400");
         }
 
+        function addNewCardio() {
+            workoutData.weeks.forEach(week => {
+                if (week.days && week.days[currentDayIdx]) {
+                    week.days[currentDayIdx].exercises.push({
+                        name: "Novo Cardio",
+                        hidden: false,
+                        isCardio: true,
+                        intensity: "Zona 2",
+                        sets: 1,
+                        targetReps: "30",
+                        rest: "-",
+                        unit: "min",
+                        notes: "",
+                        videoUrl: "",
+                        previousLoads: [],
+                        previousReps: [],
+                        logs: []
+                    });
+                }
+            });
+            saveWorkoutData();
+            renderApp();
+            showToast("Cardio adicionado em todas as semanas!", "fa-person-running", "text-emerald-400");
+        }
+
         function deleteExercise(exIdx) {
             workoutData.weeks.forEach(week => {
                 if (week.days && week.days[currentDayIdx] && week.days[currentDayIdx].exercises) {
@@ -2851,7 +2872,7 @@
             });
             saveWorkoutData();
             renderApp();
-            showToast("Exercício removido de todas as semanas", "fa-trash-can", "text-amber-400");
+            showToast("Item removido de todas as semanas", "fa-trash-can", "text-amber-400");
         }
 
         function saveSessionNotes() {
@@ -3056,10 +3077,11 @@
             } else {
                 const exercises = item.exercises || [];
                 exercises.forEach(ex => {
+                    const isCardio = isCardioEx(ex);
                     const exCard = document.createElement('div');
-                    exCard.className = "bg-slate-950 border border-slate-800/80 p-3 rounded-xl space-y-2";
+                    exCard.className = `bg-slate-950 border ${isCardio ? 'border-emerald-500/30' : 'border-slate-800/80'} p-3 rounded-xl space-y-2`;
                     
-                    const isSecondsUnit = (ex.unit === 's') && !/rep/i.test(ex.targetReps || '') && !/eleva|agacha|supino|puxada|remada|flexora|extensora|abdutora|adutora|panturrilha|triceps|biceps|rosca|desenvolvimento|leg/i.test(ex.name || '');
+                    const isSecondsUnit = (!isCardio) && (ex.unit === 's') && !/rep/i.test(ex.targetReps || '') && !/eleva|agacha|supino|puxada|remada|flexora|extensora|abdutora|adutora|panturrilha|triceps|biceps|rosca|desenvolvimento|leg/i.test(ex.name || '');
 
                     let setsHtml = '';
                     if (ex.logs && ex.logs.length > 0) {
@@ -3069,7 +3091,9 @@
                                 const repNum = (log.reps !== '' && log.reps !== undefined) ? log.reps : 0;
 
                                 let displayDetail = '';
-                                if (isSecondsUnit) {
+                                if (isCardio) {
+                                    displayDetail = `${repNum} min`;
+                                } else if (isSecondsUnit) {
                                     displayDetail = loadNum > 0 ? `${loadNum} kg × ${repNum}s` : `${repNum}s`;
                                 } else {
                                     displayDetail = `${loadNum} kg × ${repNum} reps`;
@@ -3077,7 +3101,7 @@
 
                                 setsHtml += `
                                     <div class="flex items-center justify-between text-xs py-1 border-b border-slate-900 last:border-0">
-                                        <span class="font-bold text-slate-500">Série #${sIdx + 1}</span>
+                                        <span class="font-bold text-slate-500">${isCardio ? 'Sessão' : 'Série'} #${sIdx + 1}</span>
                                         <span class="font-extrabold text-emerald-400">${displayDetail}</span>
                                     </div>
                                 `;
@@ -3086,13 +3110,18 @@
                     }
 
                     if (!setsHtml) {
-                        setsHtml = `<div class="text-[11px] text-slate-500 italic">Sem séries concluídas registradas.</div>`;
+                        setsHtml = `<div class="text-[11px] text-slate-500 italic">Sem registros concluídos.</div>`;
                     }
 
                     exCard.innerHTML = `
                         <div class="flex items-center justify-between">
-                            <h4 class="text-xs font-extrabold text-white">${escapeHtml(ex.name)}</h4>
-                            <span class="text-[10px] font-bold text-blue-400">${ex.sets || 4} séries</span>
+                            <h4 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                                ${isCardio ? '<i class="fa-solid fa-person-running text-emerald-400 text-[10px]"></i>' : ''}
+                                <span>${escapeHtml(ex.name)}</span>
+                            </h4>
+                            <span class="text-[10px] font-bold ${isCardio ? 'text-emerald-400' : 'text-blue-400'}">
+                                ${isCardio ? escapeHtml(ex.intensity || 'Cardio') : `${ex.sets || 4} séries`}
+                            </span>
                         </div>
                         <div class="space-y-0.5 pt-1">
                             ${setsHtml}
