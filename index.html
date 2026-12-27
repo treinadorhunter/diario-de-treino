@@ -163,7 +163,10 @@
 
         <div class="flex flex-col gap-2 pt-1">
             <div id="day-title-container" class="w-full"></div>
-            <div class="flex justify-end">
+            <div class="flex justify-end gap-2">
+                <button id="btn-add-cardio" onclick="openCardioModal()" class="hidden px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-plus text-xs"></i> Cardio
+                </button>
                 <button id="btn-add-exercise" onclick="addNewExercise()" class="hidden px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-plus text-xs"></i> Exercício
                 </button>
@@ -181,12 +184,11 @@
             </div>
 
             <!-- Seção de Cardio -->
-            <div id="cardio-container" class="pt-2 border-t border-slate-800/80 space-y-2">
+            <div id="cardio-container" class="pt-2 border-t border-slate-800/80 space-y-2 hidden">
+                <div class="text-[10px] font-extrabold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-person-running"></i> Cardio Prescrito
+                </div>
                 <div id="cardio-list" class="space-y-1.5"></div>
-                <button type="button" onclick="openCardioModal()" class="w-full py-2.5 px-3 bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/50 text-emerald-400 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition active:scale-98 shadow-sm">
-                    <i class="fa-solid fa-person-running text-sm"></i>
-                    <span>Adicionar Cardio</span>
-                </button>
             </div>
 
             <div id="missed-workout-container" class="pt-2 border-t border-slate-800/80"></div>
@@ -203,7 +205,7 @@
         </div>
     </main>
 
-        <!-- PAINEL FLUTUANTE GIGANTE DE DESCANSO (ALTA VISIBILIDADE) -->
+    <!-- PAINEL FLUTUANTE GIGANTE DE DESCANSO (ALTA VISIBILIDADE) -->
     <div id="floating-rest-timer" class="fixed bottom-0 inset-x-0 z-40 p-3 hidden pointer-events-none">
         <div class="max-w-md mx-auto bg-slate-900/95 backdrop-blur-xl border-2 border-emerald-500/60 rounded-3xl p-4 shadow-[0_0_40px_rgba(16,185,129,0.25)] pointer-events-auto space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -235,7 +237,6 @@
             </div>
         </div>
     </div>
-
 
     <!-- Modal de Vídeo / GIF de Execução do Exercício -->
     <div id="modal-video" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
@@ -789,12 +790,10 @@
 
         /* 1A. FUNÇÃO DE BUSCA DA ÚLTIMA CARGA UTILIZADA PELO ALUNO */
         function getLastUsedLoad(ex, setIdx) {
-            // 1º Prioridade: carga salva na virada do ciclo anterior (previousLoads)
             if (ex.previousLoads && ex.previousLoads[setIdx] !== undefined && ex.previousLoads[setIdx] !== '' && Number(ex.previousLoads[setIdx]) > 0) {
                 return Number(ex.previousLoads[setIdx]);
             }
 
-            // 2º Prioridade: busca nos registros históricos sincronizados da planilha (do mais recente para o mais antigo)
             const history = workoutData.history || {};
             const dates = Object.keys(history).sort().reverse();
             const targetName = String(ex.name || '').trim().toLowerCase();
@@ -811,7 +810,6 @@
                 }
             }
 
-            // 3º Prioridade: Carga Recomendada pelo Treinador
             if (ex.recommendedLoad !== undefined && ex.recommendedLoad !== '' && ex.recommendedLoad !== null && Number(ex.recommendedLoad) > 0) {
                 return Number(ex.recommendedLoad);
             }
@@ -821,12 +819,10 @@
 
         /* 1B. FUNÇÃO DE BUSCA DAS ÚLTIMAS REPETIÇÕES EXECUTADAS PELO ALUNO */
         function getLastUsedReps(ex, setIdx) {
-            // 1º Prioridade: repetições salvas na virada do ciclo anterior (previousReps)
             if (ex.previousReps && ex.previousReps[setIdx] !== undefined && ex.previousReps[setIdx] !== '' && Number(ex.previousReps[setIdx]) > 0) {
                 return Number(ex.previousReps[setIdx]);
             }
 
-            // 2º Prioridade: busca nos registros históricos sincronizados da planilha
             const history = workoutData.history || {};
             const dates = Object.keys(history).sort().reverse();
             const targetName = String(ex.name || '').trim().toLowerCase();
@@ -843,7 +839,6 @@
                 }
             }
 
-            // 3º Prioridade: meta de repetições prescrita no exercício
             return getTargetRepsNum(ex.targetReps);
         }
 
@@ -1072,6 +1067,7 @@
         }
 
         function renderCardios() {
+            const wrapper = document.getElementById('cardio-container');
             const container = document.getElementById('cardio-list');
             if (!container) return;
             container.innerHTML = '';
@@ -1081,7 +1077,12 @@
             const currentDay = currentWeek.days[currentDayIdx];
 
             const cardios = currentDay.cardios || [];
-            if (cardios.length === 0) return;
+            if (cardios.length === 0) {
+                if (wrapper) wrapper.classList.add('hidden');
+                return;
+            }
+
+            if (wrapper) wrapper.classList.remove('hidden');
 
             cardios.forEach((c, cIdx) => {
                 let badgeClass = "bg-amber-500/15 text-amber-300 border-amber-500/30";
@@ -1103,9 +1104,11 @@
                             <div class="text-[10px] text-slate-400 font-semibold">${c.duration} minutos de duração</div>
                         </div>
                     </div>
-                    <button type="button" onclick="deleteCardio(${cIdx})" title="Excluir este cardio" class="w-7 h-7 flex items-center justify-center text-slate-500 hover:text-red-400 hover:bg-slate-900 rounded-lg transition active:scale-95">
-                        <i class="fa-solid fa-trash-can text-xs"></i>
-                    </button>
+                    ${isAdminMode ? `
+                        <button type="button" onclick="deleteCardio(${cIdx})" title="Excluir este cardio" class="w-7 h-7 flex items-center justify-center text-slate-500 hover:text-red-400 hover:bg-slate-900 rounded-lg transition active:scale-95">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    ` : ''}
                 `;
                 container.appendChild(card);
             });
@@ -1668,17 +1671,20 @@
             const icon = document.getElementById('icon-admin-lock');
             const text = document.getElementById('text-admin-mode');
             const addBtn = document.getElementById('btn-add-exercise');
+            const addCardioBtn = document.getElementById('btn-add-cardio');
 
             if (isAdminMode) {
                 btn.className = "px-2.5 py-1.5 bg-amber-500/20 border border-amber-500/40 text-amber-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition";
                 icon.className = 'fa-solid fa-lock-open text-amber-400';
                 text.textContent = 'Modo Edição';
                 if (addBtn) addBtn.classList.remove('hidden');
+                if (addCardioBtn) addCardioBtn.classList.remove('hidden');
             } else {
                 btn.className = "px-2.5 py-1.5 bg-slate-800 border border-slate-700/80 text-slate-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition";
                 icon.className = 'fa-solid fa-lock text-slate-400';
                 text.textContent = 'Modo Aluno';
                 if (addBtn) addBtn.classList.add('hidden');
+                if (addCardioBtn) addCardioBtn.classList.add('hidden');
             }
 
             renderHeader();
@@ -2003,7 +2009,6 @@
 
             if (targetIdx < 0 || targetIdx >= exercises.length) return;
 
-            // Inverte a ordem apenas no dia da semana atual selecionada
             const temp = exercises[exIdx];
             exercises[exIdx] = exercises[targetIdx];
             exercises[targetIdx] = temp;
@@ -2624,7 +2629,6 @@
                             d.cardios = [];
                             if (d.exercises) {
                                 d.exercises.forEach(ex => {
-                                    // Salva as últimas cargas e repetições executadas neste ciclo antes de zerar as séries
                                     const setsCount = ex.sets || 4;
                                     const savedLoads = [];
                                     const savedReps = [];
@@ -2741,7 +2745,6 @@
                 const wasEmpty = !currentEx.videoUrl || String(currentEx.videoUrl).trim() === '';
                 currentEx.videoUrl = safeUrl;
 
-                // Se for o primeiro cadastro de vídeo e os exercícios nas outras semanas tiverem o mesmo nome, replica para poupar tempo
                 if (wasEmpty && safeUrl !== '') {
                     const baseName = splitExerciseName(currentEx.name).base.toLowerCase();
                     workoutData.weeks.forEach(week => {
@@ -2760,7 +2763,6 @@
                 const isFirstNaming = (oldName.toLowerCase() === 'novo exercício' || oldName.toLowerCase() === 'novo exercicio' || oldName === '');
 
                 if (isFirstNaming) {
-                    // 1º Nome de um exercício recém-adicionado: replica para todas as semanas
                     workoutData.weeks.forEach(week => {
                         if (week.days && week.days[currentDayIdx] && week.days[currentDayIdx].exercises) {
                             const targetEx = week.days[currentDayIdx].exercises[exIdx];
@@ -2771,10 +2773,8 @@
                     });
                     showToast("Exercício nomeado em todas as semanas!", "fa-circle-check", "text-emerald-400");
                 } else {
-                    // Alteração de exercício já existente: muda APENAS na semana atual
                     currentEx.name = safeVal;
 
-                    // Atualiza também no histórico do ciclo atual caso já tenha séries concluídas na planilha
                     const cycleNum = workoutData.cycleCount || 1;
                     const expectedWeekTitle = `${currentWeek.title || ''} (Ciclo ${cycleNum})`;
                     if (workoutData.history) {
