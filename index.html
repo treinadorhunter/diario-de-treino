@@ -138,6 +138,12 @@
 
             <!-- Top Actions -->
             <div class="flex items-center gap-1.5">
+                <button onclick="undoAdminAction()" id="btn-undo-admin" disabled title="Desfazer última alteração (Modo Treinador)" class="hidden px-2.5 py-1.5 bg-slate-800/80 border border-slate-700/80 text-slate-300 hover:text-amber-400 hover:border-amber-500/40 rounded-lg text-xs font-bold flex items-center gap-1.5 active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none">
+                    <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                    <span class="hidden sm:inline">Desfazer</span>
+                    <span id="undo-count-badge" class="hidden text-[9px] px-1 rounded bg-amber-500/20 text-amber-400 font-extrabold">0</span>
+                </button>
+
                 <button onclick="toggleAdminMode()" id="btn-admin-toggle" class="px-2.5 py-1.5 bg-slate-800 border border-slate-700/80 text-slate-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition">
                     <i class="fa-solid fa-lock text-slate-400" id="icon-admin-lock"></i>
                     <span id="text-admin-mode">Modo Aluno</span>
@@ -479,6 +485,76 @@
         let isAdminMode = sessionStorage.getItem('hunter_admin_mode') === 'true';
         let saveTimeout = null;
 
+        // Histórico de alterações para Desfazer (Undo) no Modo Treinador
+        const MAX_UNDO_STEPS = 30;
+        let undoStack = [];
+        let lastCommittedState = null;
+        let isRestoringUndo = false;
+
+        function resetUndoHistory() {
+            undoStack = [];
+            lastCommittedState = {
+                data: JSON.stringify(workoutData),
+                weekIdx: currentWeekIdx,
+                dayIdx: currentDayIdx
+            };
+            updateUndoButtonUI();
+        }
+
+        function updateUndoButtonUI() {
+            const btn = document.getElementById('btn-undo-admin');
+            const badge = document.getElementById('undo-count-badge');
+            if (!btn) return;
+
+            if (!isAdminMode) {
+                btn.classList.add('hidden');
+                return;
+            }
+
+            btn.classList.remove('hidden');
+            btn.disabled = undoStack.length === 0;
+
+            if (badge) {
+                if (undoStack.length > 0) {
+                    badge.textContent = undoStack.length;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+        }
+
+        function undoAdminAction() {
+            if (!isAdminMode || undoStack.length === 0) return;
+
+            const prev = undoStack.pop();
+            isRestoringUndo = true;
+
+            try {
+                workoutData = JSON.parse(prev.data);
+                const maxWeek = Math.max(0, (workoutData.weeks || []).length - 1);
+                currentWeekIdx = Math.min(Math.max(0, prev.weekIdx || 0), maxWeek);
+
+                const days = (workoutData.weeks[currentWeekIdx] && workoutData.weeks[currentWeekIdx].days) || [];
+                const maxDay = Math.max(0, days.length - 1);
+                currentDayIdx = Math.min(Math.max(0, prev.dayIdx || 0), maxDay);
+
+                lastCommittedState = {
+                    data: prev.data,
+                    weekIdx: currentWeekIdx,
+                    dayIdx: currentDayIdx
+                };
+
+                saveWorkoutData();
+                renderHeader();
+                renderApp();
+                showToast("Alteração desfeita!", "fa-rotate-left", "text-amber-400");
+            } finally {
+                isRestoringUndo = false;
+                updateUndoButtonUI();
+            }
+        }
+
         let restTimer = { intervalId: null, exIdx: null, exName: "", endTime: null, total: 0, notified: false };
         let screenWakeLock = null;
 
@@ -603,6 +679,7 @@
                     smartAutoNavigate();
                     renderHeader();
                     renderApp();
+                    resetUndoHistory();
                     setSyncStatus("success", "Nuvem OK");
                 } else {
                     const cleanName = currentStudent.split('_')[0];
@@ -630,6 +707,7 @@
                     renderHeader();
                     renderApp();
                     sendDataToSheetsDirect(workoutData);
+                    resetUndoHistory();
                     setSyncStatus("success", "Criado na Nuvem");
                     showToast("Nova aluna detectada! Ficha pronta para edição.", "fa-circle-check", "text-emerald-400");
                 }
@@ -1411,6 +1489,21 @@
             updateTodayHistoryRecord();
             updateMetrics();
 
+            const currentSerialized = JSON.stringify(workoutData);
+            if (!isRestoringUndo && isAdminMode && lastCommittedState && lastCommittedState.data !== currentSerialized) {
+                undoStack.push(lastCommittedState);
+                if (undoStack.length > MAX_UNDO_STEPS) {
+                    undoStack.shift();
+                }
+            }
+
+            lastCommittedState = {
+                data: currentSerialized,
+                weekIdx: currentWeekIdx,
+                dayIdx: currentDayIdx
+            };
+            updateUndoButtonUI();
+
             setSyncStatus("loading", "Salvando...");
             if (saveTimeout) clearTimeout(saveTimeout);
             saveTimeout = setTimeout(() => {
@@ -1529,6 +1622,7 @@
 
             renderHeader();
             renderApp();
+            updateUndoButtonUI();
         }
 
         function toggleCurrentWeekVisibility() {
@@ -2208,7 +2302,7 @@
                                         ` : ''}
                                     </div>
                                     <div class="flex flex-wrap items-center gap-2">
-                                    <div class="flex items-center gap-1 bg-slate-950 border border-amber-500/40 rounded-md px-2 py-0.5">
+                                        <div class="flex items-center gap-1 bg-slate-950 border border-amber-500/40 rounded-md px-2 py-0.5">
                                             <i class="fa-solid fa-heart-pulse text-[10px] text-amber-400"></i>
                                             <span class="text-[10px] font-bold text-slate-400">Zona/Intensidade:</span>
                                             <input type="text" value="${escapeHtml(ex.intensity || '')}" placeholder="Ex: Zona 2"
@@ -2234,7 +2328,6 @@
                                             <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
                                                 <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/30">
                                                     <i class="fa-solid fa-heart-pulse text-[9px] mr-1"></i>${escapeHtml(ex.intensity || 'Zona 2')}
-                                                </span>
                                                 </span>
                                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20">
                                                     Meta: ${escapeHtml(ex.targetReps || '30')} min
