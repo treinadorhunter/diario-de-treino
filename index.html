@@ -251,8 +251,8 @@
 
             <div id="modal-video-content" class="w-full bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center min-h-[240px] max-h-[65vh]"></div>
 
-            <div id="modal-video-notes" class="text-xs text-slate-300 bg-slate-950/80 border border-slate-800/80 p-3 rounded-xl hidden"></div>
-
+            <div id="modal-video-notes" class="text-xs text-slate-300 text-justify bg-slate-950/80 border border-slate-800/80 p-3 rounded-xl hidden"></div>
+            
             <div class="flex items-center justify-between gap-2 pt-1">
                 <a id="modal-video-external" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
                     <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Abrir no Drive
@@ -891,7 +891,7 @@
             extLink.href = rawUrl;
 
             if (ex.notes && ex.notes.trim() !== '') {
-                notesEl.innerHTML = `<i class="fa-solid fa-circle-info text-blue-400 mr-1.5"></i><span>${formatNotes(ex.notes)}</span>`;
+                notesEl.innerHTML = `<i class="fa-solid fa-circle-info text-blue-400 mr-1.5"></i><span class="text-justify">${formatNotes(ex.notes)}</span>`;
                 notesEl.classList.remove('hidden');
             } else {
                 notesEl.classList.add('hidden');
@@ -2374,7 +2374,7 @@
                                 ` : `
                                     <p class="text-[11px] text-slate-400 bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5 flex items-start gap-2">
                                         <i class="fa-solid fa-circle-info text-emerald-400 text-xs mt-0.5"></i>
-                                        <span>${formatNotes(ex.notes)}</span>
+                                        <span class="text-justify">${formatNotes(ex.notes)}</span>
                                     </p>
                                 `}
                             </div>
@@ -2575,7 +2575,7 @@
                             ` : `
                                 <p class="text-[11px] text-slate-400 bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5 flex items-start gap-2">
                                     <i class="fa-solid fa-circle-info text-blue-400 text-xs mt-0.5"></i>
-                                    <span>${formatNotes(ex.notes)}</span>
+                                    <span class="text-justify">${formatNotes(ex.notes)}</span>
                                 </p>
                             `}
                         </div>
